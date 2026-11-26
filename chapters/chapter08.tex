@@ -191,7 +191,8 @@ the training loss, but the MLP reduces it faster and to a lower value.
 On the validation set the two diverge. The GCN validation loss continues its
 decreasing trend throughout training, whereas the MLP validation
 loss settles early while its training loss continues to decrease,
-suggesting overfitting. The GCN, which incorporates information from neighboring
+suggesting overfitting despite the regularization shared by both models.
+The GCN, which incorporates information from neighboring
 nodes through message passing, exhibits substantially less separation between
 training and validation loss.
 
