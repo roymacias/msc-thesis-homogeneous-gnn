@@ -1,4 +1,4 @@
-\chapter{The Message-Passing Framework}
+\chapter{The message-passing framework}
 \label{ch:message-passing}
 \minitoc
 
@@ -10,7 +10,7 @@ a layer that satisfies these properties by design, assembling it from three
 component functions, examining the effects of stacking such layers, and 
 interpreting the resulting formulation as a general design space for GNNs.
 
-\section{From Relational Bias to Neighborhood Aggregation}
+\section{From relational bias to neighborhood aggregation}
 \label{sec:neighborhood-aggregation}
 
 The relational inductive bias of Section~\ref{sec:relational-bias} asserts that a node 
@@ -64,7 +64,7 @@ neighborhood into a fixed vector --- and together they turn the relational induc
 bias into an operation that meets the requirements of the two preceding
 chapters.
 
-\section{The Message-Passing Layer}
+\section{The message-passing layer}
 \label{sec:message-passing-layer}
 
 The ideas developed in the previous section can now be stated formally. A layer of
@@ -92,7 +92,7 @@ matrix $\mathbf{H}^{(k)} \in \mathbb{R}^{n \times d'}$ whose row $i$ is
 $\mathbf{h}_i^{(k)}$; the matrix form is used when a layer is written as a
 single operation on the whole graph.
 
-\subsection{The Message Function}
+\subsection{The message function}
 \label{sec:message-function}
 
 The first function specifies what a neighbor contributes. For a node $i$ and a
@@ -124,7 +124,7 @@ message function allows to pass across the edge before
 neighborhood-level aggregation takes place.
 
 
-\subsection{The Aggregation Function}
+\subsection{The aggregation function}
 \label{sec:aggregation-function}
 
 The message function produces one message for each neighbor of $i$. Since a
@@ -146,7 +146,7 @@ function must be invariant to the ordering of its inputs. The operations
 commonly used --- the sum, the mean, and the maximum, taken coordinatewise ---
 all satisfy this condition, and any of them yields a well-defined aggregation.
 
-\subsection{The Update Function}
+\subsection{The update function}
 \label{sec:update-function}
 
 The aggregated neighborhood does not by itself determine the node's new
@@ -172,7 +172,7 @@ ranges from a simple sum of the two arguments to a learnable combination, a
 question taken up with the design space in
 Section~\ref{sec:design-space}.
 
-\subsection{The General Equation of a Message Passing Layer}
+\subsection{The general equation of a message passing layer}
 \label{sec:general-equation}
 
 Composing the three functions gives the general form of a message-passing
@@ -239,9 +239,9 @@ whole graph requires instead a single output unchanged by relabeling --- the
 permutation invariance of~\eqref{eq:permutation-invariance} --- and this is
 obtained by reducing the per-node representations to one vector with a further
 order-insensitive operation; that operation, called \textit{readout}, is the one 
-used by graph-level architectures, and is developed in Chapter~\ref{ch:architectures}.
+used by graph-level architectures, and is introduced in Chapter~\ref{ch:architectures}.
 
-\section{Receptive Field and Depth}
+\section{Receptive field and depth}
 \label{sec:receptive-field}
 
 A single message-passing layer updates each node from its immediate neighbors.
@@ -291,7 +291,7 @@ produced after the last of the $K$ layers, are the \textit{embeddings} of the
 nodes: the learned vectors that summarize each node together with its
 $K$-hop context, and that serve as the input to the task-specific prediction function.
 
-\section{Transductive and Inductive Learning}
+\section{Transductive and inductive learning}
 \label{sec:transductive-inductive}
  
 The way a message-passing network is trained and evaluated depends on what
@@ -323,7 +323,7 @@ partition is the whole graph rather than a node within a shared structure.
 This is the \textit{inductive} setting, corresponding to the usual notion of
 training on some examples and generalizing to others never seen before.
  
-\section{Expressive Power and the 1-WL Bound}
+\section{Expressive power and the 1-WL bound}
 \label{sec:expressive-power}
  
 The framework constructed so far guarantees that a message-passing layer
@@ -343,15 +343,25 @@ different.
 There is a classical procedure for distinguishing non-isomorphic graphs that
 was introduced before GNNs and turns out to mirror message passing closely.
 The one-dimensional Weisfeiler--Leman test, abbreviated \mbox{1-WL}, assigns a
-color to every node and refines these colors iteratively. Initially all nodes
-share a common color. At each round, a node's new color is determined by its
-current color together with the collection of colors of its neighbors; nodes
-that have the same color and whose neighbors have matching collections of colors
-keep a common color, while any difference in the surrounding colors splits them
-apart. The refinement continues until the partition of nodes into colors no
-longer changes. Two graphs for which the refinement process produces 
-different colorings are certainly not isomorphic.
+color to every node and refines these colors iteratively. Initially, all nodes are assigned
+the same color. In each round, the nodes are grouped by their current colors together
+with the colors of their neighbors, one color for each neighbor: a node with two neighbors
+of one color differs from a node with three, since it is the composition of the neighborhood,
+and not merely which colors appear in it, that distinguishes one node from another.
+Each distinct group is then assigned its own color. In the first round, every node
+still has the same color, so the only distinguishing information is the number
+of neighbors, and the first refinement separates nodes by degree. In later
+rounds, a neighbor's color already encodes information about its own local
+structure, allowing this information to propagate outward through the graph.
+Because a node's current color is part of the grouping rule, two nodes that have
+been assigned different colors can never be grouped together again. Each round
+therefore refines the previous grouping and never merges previously distinct
+groups. Since there cannot be more groups than nodes, the process eventually
+stabilizes, meaning that the grouping no longer changes. Two graphs for which the
+refinement process produces different colorings are certainly not isomorphic.
  
+\newpage
+
 The correspondence with message passing is immediate. A round of
 \mbox{1-WL} updates a node's color from its own color and the colors of its
 neighbors; a message-passing layer updates a node's representation from
@@ -369,13 +379,13 @@ of it, depending on how its aggregation and update functions are chosen.
 Reaching the ceiling --- matching the full discriminative power of \mbox{1-WL}
 rather than settling below it --- requires the aggregation to preserve enough
 information about the neighborhood that distinct neighborhoods always yield
-distinct aggregated vectors, and motivates the architecture developed
+distinct aggregated vectors, and motivates the architecture presented
 for graph-level tasks in Chapter~\ref{ch:architectures}. The question of what the
 \mbox{1-WL} ceiling excludes --- the structurally different graphs that no
 message-passing network can tell apart --- is a limitation of the framework and
 is taken up in Chapter~\ref{ch:limitations}.
  
-\section{The Design Space}
+\section{The design space}
 \label{sec:design-space}
  
 The equation~\eqref{eq:message-passing} is not a single model but a
@@ -386,7 +396,7 @@ what those functions are. Every choice of $\phi^{(k)}$, $\bigoplus$, and
 $\gamma^{(k)}$ that meets the conditions produces a valid layer, and the space
 of such choices is the design space of the framework. 
  
-\subsection{Flexibility of the Framework}
+\subsection{Flexibility of the framework}
 \label{sec:framework-flexibility}
  
 The flexibility of the equation can be seen function by function. The message
@@ -415,7 +425,7 @@ same framework, reoriented from nodes to edges. This generality indicates that
 message passing is not tied to node representations specifically, but is a
 template for computing on graph elements through local aggregation.
  
-\subsection{The MLP as a Degenerate Case}
+\subsection{The MLP as a degenerate case}
 \label{sec:mlp-degenerate}
  
 One point in the design space recovers a familiar model and locates the
@@ -425,16 +435,29 @@ carrying no relations, so that each node is independent. There, the neighborhood
 to act on and the aggregation contributes nothing; the update reduces to
 $\mathbf{h}_i^{(k)} = \gamma^{(k)}(\mathbf{h}_i^{(k-1)})$, and each node is
 transformed independently of the rest. When $\gamma^{(k)}$ is itself an MLP,
-the layer becomes an MLP applied separately to every node --- precisely the
-model that Chapter~\ref{ch:nn-limitations} showed to be unable to incorporate
-graph structure, now recovered as the case in which there is no structure to
-incorporate.
+the layer becomes an MLP applied separately to every node
+(Figure~\ref{fig:mlp-degenerate}) --- precisely the model that Chapter~\ref{ch:nn-limitations}
+showed to be unable to incorporate graph structure, now recovered as the case in which
+there is no structure to incorporate.
+
+\begin{figure}[!h]
+  \centering
+  \includegraphics[width=0.98\textwidth]{mlp-degenerate}
+  \caption[The MLP as a degenerate case of message passing.]{%
+    A graph with no edges ($\mathbf{A}=\mathbf{0}$) leaves every neighborhood
+    empty, so no node carries relational information. Left: the edgeless graph.
+    Right: with no messages to aggregate, each node reduces to an independent
+    data point, and its feature vector $\mathbf{x}_i$ is transformed by the same
+    MLP separately from the rest.
+  }
+  \label{fig:mlp-degenerate}
+\end{figure}
 
 Read in the other direction, this shows that a message-passing network is a
 generalization of the MLP, with the MLP appearing as a particular instance of
 the framework.
  
-\subsection{Established Architectures as Instances}
+\subsection{Established architectures as instances}
 \label{sec:established-architectures}
  
 The design space is not merely a catalog of possibilities; it is populated by
